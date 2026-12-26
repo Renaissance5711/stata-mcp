@@ -1,3 +1,31 @@
+## Wenyi Lab · 从三个 Agent Skill 查询 Stata 数据文件
+
+新增的 [Python 服务](src/wenyi_dta.py) 复用上游路径处理模块，通过 MCP stdio 和 pandas 读取本地 .dta 文件。它独立于下方介绍的 VS Code 扩展，不启动 Stata，不运行 .do 文件。仅加载可信文件。
+
+| [Skill](https://github.com/Renaissance5711/knowledge-work-plugins/tree/main/wenyi-lab) | MCP 工具 | 文件及必需列 |
+|---|---|---|
+| 企业调研 | dta_companies | companies.dta · source company city sector excerpt |
+| 竞品对比 | dta_compare | policies.dta · source product field value |
+| 财报分析 | dta_revenue | reports.dta · source previous current |
+
+每个表的 source 必须唯一。查询最多显示 100 行，total 为匹配总数。营收需同单位、可比期间，基期为零时仅报告差额。
+
+### 本地复测
+将两个仓库放在同级目录，在本仓库根目录使用 Python 3.12。
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install 'pandas>=2.2,<3' 'mcp>=1.18,<2'
+python tests/check_wenyi_dta.py ../knowledge-work-plugins/wenyi-lab
+```
+
+[测试脚本](tests/check_wenyi_dta.py) 在临时目录生成 Stata 118 格式的样例数据，读取三个 SKILL.md 中的 JSON 示例，通过子进程调用 MCP，另测 8 个正常及边界情形。11 项通过，包括空结果、缺失数据及零基期。未测试语言模型自主选工具或原生 Stata 命令。
+
+### 接入客户端
+配置 stdio 服务名 wenyi-dta，command 使用虚拟环境 Python 的绝对路径，args 传入本仓库 src/wenyi_dta.py 的绝对路径，环境变量 WENYI_DTA_DIR 指向放置上述数据文件的本地目录。将三个 Skill 目录导入支持 SKILL.md 的客户端。
+
+---
+
 # Stata MCP Extension for VS Code, Cursor, and Antigravity
 
 [![en](https://img.shields.io/badge/lang-English-red.svg)](./README.md)
